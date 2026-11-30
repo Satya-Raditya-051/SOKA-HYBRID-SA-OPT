@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOKA C Kelompok 4 — CloudSim Plus (SA + OPT-2 &amp; Discrete JAYA + 2-opt) Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F4F2EC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #ECE9E0;
+      --bg-inset: #E4E0D5;
+      --ink-primary: #141413;
+      --ink-secondary: #4A4843;
+      --ink-muted: #78756E;
+      --border-hairline: #D8D4C8;
+      --border-strong: #141413;
+      --accent-emerald: #0B6E4F;
+      --accent-emerald-bg: #E4F3ED;
+      --accent-cobalt: #1D4ED8;
+      --accent-cobalt-bg: #E8EFFD;
+      --accent-orange: #C83E13;
+      --accent-orange-bg: #FCECE7;
+      --accent-amber: #A16207;
+      --accent-amber-bg: #FEF5E4;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --shadow-card: 0 1px 2px rgba(20, 20, 19, 0.04);
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0E100F;
+      --bg-surface: #151816;
+      --bg-subtle: #1C201E;
+      --bg-inset: #242926;
+      --ink-primary: #ECEAE4;
+      --ink-secondary: #A9A69E;
+      --ink-muted: #706E67;
+      --border-hairline: #282D2A;
+      --border-strong: #ECEAE4;
+      --accent-emerald: #2DD4BF;
+      --accent-emerald-bg: rgba(45, 212, 191, 0.12);
+      --accent-cobalt: #60A5FA;
+      --accent-cobalt-bg: rgba(96, 165, 250, 0.12);
+      --accent-orange: #FB7185;
+      --accent-orange-bg: rgba(251, 113, 133, 0.12);
+      --accent-amber: #FBBF24;
+      --accent-amber-bg: rgba(251, 191, 36, 0.12);
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top System Masthead */
+    .masthead {
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .masthead-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .masthead-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .tag-pill.group-badge {
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      border-color: var(--ink-primary);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      display: inline-block;
+    }
+
+    .masthead-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-icon {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-subtle);
+      border-color: var(--ink-secondary);
+    }
+
+    /* Main Container */
+    .shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Editorial Research Header & Team Roster */
+    .editorial-header {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (max-width: 1024px) {
+      .editorial-header {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .editorial-title-pane {
+      padding: 26px 30px;
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    @media (max-width: 1024px) {
+      .editorial-title-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-emerald);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .headline {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--ink-primary);
+      margin-bottom: 10px;
+    }
+
+    .headline-serif {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-style: italic;
+      font-size: 31px;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      max-width: 70ch;
+      line-height: 1.6;
+    }
+
+    .citation-bar {
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .citation-bar strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    /* Roster Panel */
+    .roster-pane {
+      padding: 20px 24px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .roster-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .roster-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+    }
+
+    .roster-subtitle {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .roster-list {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+    }
+
+    .roster-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6.5px 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      font-size: 12.5px;
+    }
+
+    .member-name {
+      font-weight: 600;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .member-idx {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      width: 16px;
+    }
+
+    .member-nrp {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent-emerald);
+      background: var(--accent-emerald-bg);
+      padding: 2px 7px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Mode Switcher Bar (DJAYA + 2-opt vs SA + OPT-2 vs Benchmark) */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (max-width: 768px) {
+      .mode-switcher {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-btn {
+      padding: 13px 18px;
+      border: none;
+      border-right: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: background 0.15s;
+    }
+
+    .mode-btn:last-child {
+      border-right: none;
+    }
+
+    .mode-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .mode-btn.active {
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+    }
+
+    .mode-btn-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.75;
+    }
+
+    .mode-btn-title {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    /* Workbench Layout: Left Controls + Right Telemetry */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .workbench-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-subtle);
+    }
+
+    .panel-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-primary);
+    }
+
+    .panel-body {
+      padding: 18px;
+    }
+
+    /* Controls Form */
+    .control-group {
+      margin-bottom: 14px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-section-box {
+      padding: 12px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      margin-bottom: 14px;
+    }
+
+    .control-section-title {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-primary);
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .control-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin-bottom: 5px;
+    }
+
+    .control-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 7px 10px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 0;
+      outline: none;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: var(--ink-primary);
+    }
+
+    .param-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-emerald);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--bg-surface);
+      background: var(--ink-primary);
+      border: 1px solid var(--ink-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px 14px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-inset);
+    }
+
+    .infra-spec-list {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      gap: 5px;
+      font-size: 11.5px;
+    }
+
+    .infra-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink-secondary);
+    }
+
+    /* Right Content Stack */
+    .telemetry-stack {
+      display: grid;
+      gap: 20px;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .kpi-cell {
+      padding: 15px 18px;
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+    }
+
+    .kpi-cell:last-child {
+      border-right: none;
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-delta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .delta-good {
+      color: var(--accent-emerald);
+    }
+
+    .delta-orange {
+      color: var(--accent-orange);
+    }
+
+    .delta-cobalt {
+      color: var(--accent-cobalt);
+    }
+
+    /* Dual Chart Row */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .charts-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 250px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Telemetry Bars (Roulette Wheel for DJAYA / Metropolis Acceptance for SA) */
+    .op-bars {
+      display: grid;
+      gap: 13px;
+      margin-top: 4px;
+    }
+
+    .op-item {
+      border: 1px solid var(--border-hairline);
+      padding: 10px 13px;
+      background: var(--bg-subtle);
+    }
+
+    .op-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .op-name {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .op-stats {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-inset);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    /* Benchmark Comparison Table */
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    th {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    tr.highlight-row {
+      background: var(--accent-emerald-bg);
+    }
+
+    /* Interactive Operator Laboratory (DJAYA Fig 2, 3, 4 + SA Metropolis + OPT-2) */
+    .lab-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      flex-wrap: wrap;
+    }
+
+    .lab-tab {
+      padding: 9px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      border-right: 1px solid var(--border-hairline);
+      background: transparent;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .lab-tab.active {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border-bottom: 2px solid var(--ink-primary);
+    }
+
+    .vector-vis {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .vector-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .vector-cells {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .v-cell {
+      width: 60px;
+      padding: 6px 4px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+
+    .v-cell .idx {
+      display: block;
+      font-size: 9.5px;
+      color: var(--ink-muted);
+    }
+
+    .v-cell .val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .v-cell.mutated {
+      background: var(--accent-orange-bg);
+      border-color: var(--accent-orange);
+    }
+
+    .v-cell.mutated .val {
+      color: var(--accent-orange);
+    }
+
+    .footer-bar {
+      margin-top: 32px;
+      padding: 18px 0;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top System Telemetry Bar -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="masthead-left">
+        <span class="tag-pill group-badge">SOKA C &middot; KELOMPOK 4</span>
+        <span class="tag-pill">CloudSim Plus 8.0.0</span>
+        <span class="tag-pill">SA + OPT-2 &amp; DJAYA + 2-opt</span>
+        <span class="tag-pill">
+          <span class="status-dot" id="engineDot"></span>
+          <span id="engineStatusText">Engine Ready</span>
+        </span>
+      </div>
+      <div class="masthead-right">
+        <button class="btn-icon" id="btnExportCsv" title="Unduh hasil jadwal Cloudlet ke CSV">Export CSV</button>
+        <button class="btn-icon" id="btnThemeToggle" title="Ganti Tema Terang / Gelap">Mode Gelap</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Academic Research Header & Team Roster -->
+    <section class="editorial-header">
+      <div class="editorial-title-pane">
+        <div>
+          <div class="kicker">
+            <span>SISTEM OPERASI &amp; KOMPUTASI AWAN (SOKA C)</span>
+            <span>&bull;</span>
+            <span>METAHEURISTIC CLOUD SCHEDULING LAB</span>
+          </div>
+          <h1 class="headline">
+            Simulasi Penjadwalan Cloudlet <span class="headline-serif">Simulated Annealing + OPT-2</span> &amp; <span class="headline-serif">Discrete JAYA + 2-opt</span>
+          </h1>
+          <p class="subtitle">
+            Platform eksperimen komparatif penjadwalan task pada <strong>CloudSim Plus</strong> yang mengevaluasi dua pendekatan metaheuristik hibrida:
+            <strong>(1) Simulated Annealing + OPT-2</strong> berbasis pendinginan suhu Metropolis-Hastings ($\exp(-\Delta E / T)$) dan
+            <strong>(2) Discrete JAYA + 2-opt</strong> berbasis populasi <em>Nearest-Neighbor</em>, <em>Search Tendency (ST1 &amp; ST2)</em>, serta tiga operator transformasi diskrit (<strong>Swap, Shift, Symmetry</strong>) dengan <em>Adaptive Roulette Wheel Selection</em>.
+          </p>
+        </div>
+        <div class="citation-bar">
+          <div>
+            Referensi: <strong>Mesut Gunduz &amp; Murat Aslan (2021)</strong>, <em>Applied Soft Computing 105, 107275</em> &bull; <strong>SA + OPT-2 CloudSim Baseline</strong>
+          </div>
+          <div class="mono">Dataset: GoCJ &amp; NASA Ames iPSC</div>
+        </div>
+      </div>
+
+      <!-- Anggota Kelompok 4 SOKA C -->
+      <aside class="roster-pane">
+        <div>
+          <div class="roster-header">
+            <span class="roster-title">Identitas Anggota &mdash; SOKA C Kelompok 4</span>
+            <span class="roster-subtitle">5 Anggota</span>
+          </div>
+          <ul class="roster-list">
+            <li class="roster-item">
+              <span class="member-name"><span class="member-idx">01</span>I Dewa Made Satya Raditya</span>
+              <span class="member-nrp">5027231051</span>
+            </li>
+            <li class="roster-item">
+              <span class="member-name"><span class="member-idx">02</span>Ahmad Wildan Fawwaz</span>
+              <span class="member-nrp">5027241001</span>
+            </li>
+            <li class="roster-item">
+              <span class="member-name"><span class="member-idx">03</span>Muhammad Rakha Hananditya Rauf</span>
+              <span class="member-nrp">5027241015</span>
+            </li>
+            <li class="roster-item">
+              <span class="member-name"><span class="member-idx">04</span>Theodorus Aaron Ugraha</span>
+              <span class="member-nrp">5027241056</span>
+            </li>
+            <li class="roster-item">
+              <span class="member-name"><span class="member-idx">05</span>M. Hikari Reiziq Rakhmadinta</span>
+              <span class="member-nrp">5027241079</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Top Quick Mode Switcher: DJAYA + 2-opt vs SA + OPT-2 vs Benchmark All -->
+    <nav class="mode-switcher" aria-label="Pilih Fokus Eksperimen">
+      <button class="mode-btn active" id="modeBtnDjaya" data-mode="DJAYA">
+        <span class="mode-btn-kicker">MODUL 01 &bull; GUNDUZ &amp; ASLAN (2021)</span>
+        <span class="mode-btn-title">Discrete JAYA (DJAYA) + 2-opt Workbench</span>
+      </button>
+      <button class="mode-btn" id="modeBtnSa" data-mode="SA">
+        <span class="mode-btn-kicker">MODUL 02 &bull; PROJECT AWAL (SA)</span>
+        <span class="mode-btn-title">Simulated Annealing (SA) + OPT-2 Workbench</span>
+      </button>
+      <button class="mode-btn" id="modeBtnCompare" data-mode="COMPARE">
+        <span class="mode-btn-kicker">MODUL 03 &bull; HEAD-TO-HEAD BENCHMARK</span>
+        <span class="mode-btn-title">Bandingkan SA + OPT-2 vs DJAYA + 2-opt vs Baseline</span>
+      </button>
+    </nav>
+
+    <!-- Main Workbench Grid -->
+    <div class="workbench-grid">
+      <!-- Left Column: Configuration & Parameters -->
+      <aside class="panel">
+        <div class="panel-header">
+          <span class="panel-title">01 / Konfigurasi &amp; Parameter</span>
+          <span class="mono" style="font-size:11px;color:var(--ink-muted)" id="activeFamilyBadge">DJAYA + 2-opt</span>
+        </div>
+        <div class="panel-body">
+          <div class="control-group">
+            <label class="control-label" for="selScenario">
+              <span>Skenario Workload</span>
+              <span class="control-hint" id="scenarioMetaHint">500 Task &times; 50 VM</span>
+            </label>
+            <select id="selScenario">
+              <option value="GOCJ_500_TASKS_50_VMS">1) GoCJ 500 Task x 50 VM</option>
+              <option value="GOCJ_1000_TASKS_50_VMS">2) GoCJ 1000 Task x 50 VM</option>
+              <option value="GOCJ_750_TASKS_10_VMS">3) GoCJ 750 Task x 10 VM</option>
+              <option value="NASA_750_JOBS_50_VMS">4) NASA Ames 750 Job x 50 VM</option>
+            </select>
+          </div>
+
+          <div class="param-grid-2 control-group">
+            <div style="grid-column: span 2">
+              <label class="control-label" for="selAlgorithm">
+                <span>Algoritma Penjadwalan</span>
+                <span class="control-hint">5 Pilihan Algoritma</span>
+              </label>
+              <select id="selAlgorithm">
+                <option value="DJAYA_OPT2" selected>Discrete JAYA + 2-opt (DJAYA + OPT-2)</option>
+                <option value="DISCRETE_JAYA">Discrete JAYA (DJAYA Murni)</option>
+                <option value="SA_OPT2">Simulated Annealing + OPT-2 (SA + OPT-2)</option>
+                <option value="SIMULATED_ANNEALING">Simulated Annealing (SA Murni)</option>
+                <option value="BASELINE">Baseline (Round Robin Broker)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="inpSeed">
+              <span>Random Seed</span>
+              <span class="control-hint">Reprodusibilitas (1–10)</span>
+            </label>
+            <input type="number" id="inpSeed" min="1" max="10" value="1" class="mono" />
+          </div>
+
+          <!-- Parameter Box 1: Discrete JAYA (DJAYA) -->
+          <div class="control-section-box" id="boxParamsDjaya">
+            <div class="control-section-title">
+              <span>Parameter Discrete JAYA</span>
+              <span class="mono" style="color:var(--accent-emerald)">Tabel 2–5</span>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="selMode">
+                <span>Operator Transformasi</span>
+              </label>
+              <select id="selMode">
+                <option value="COMBINED_2" selected>Combined 2 (Roulette Wheel Selection)</option>
+                <option value="COMBINED_1">Combined 1 (Equal Selection)</option>
+                <option value="SHIFT_SYMMETRY">Shift + Symmetry (Equal)</option>
+                <option value="SWAP_SYMMETRY">Swap + Symmetry (Equal)</option>
+                <option value="SWAP_SHIFT">Swap + Shift (Equal)</option>
+                <option value="SYMMETRY">Symmetry Only (Fig. 4)</option>
+                <option value="SHIFT">Shift Only (Fig. 3)</option>
+                <option value="SWAP">Swap Only (Fig. 2)</option>
+              </select>
+            </div>
+
+            <div class="param-grid-2 control-group">
+              <div>
+                <label class="control-label" for="inpPopSize">
+                  <span>Populasi (N)</span>
+                  <span class="control-hint">Def: 20</span>
+                </label>
+                <input type="number" id="inpPopSize" min="6" max="100" step="2" value="20" class="mono" />
+              </div>
+              <div>
+                <label class="control-label" for="inpMaxFes">
+                  <span>MaxFEs</span>
+                  <span class="control-hint">Evaluasi</span>
+                </label>
+                <input type="number" id="inpMaxFes" min="500" max="50000" step="500" value="8000" class="mono" />
+              </div>
+            </div>
+
+            <div class="param-grid-2 control-group" style="margin-bottom:0">
+              <div>
+                <label class="control-label" for="rngSt1">
+                  <span>ST1 (Xk)</span>
+                  <span class="control-hint mono" id="valSt1">0.50</span>
+                </label>
+                <input type="range" id="rngSt1" min="0.1" max="0.9" step="0.05" value="0.5" />
+              </div>
+              <div>
+                <label class="control-label" for="rngSt2">
+                  <span>ST2 (Best)</span>
+                  <span class="control-hint mono" id="valSt2">0.50</span>
+                </label>
+                <input type="range" id="rngSt2" min="0.1" max="0.9" step="0.05" value="0.5" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Parameter Box 2: Simulated Annealing (SA) -->
+          <div class="control-section-box" id="boxParamsSa">
+            <div class="control-section-title">
+              <span>Parameter Simulated Annealing (SA)</span>
+              <span class="mono" style="color:var(--accent-cobalt)">Metropolis</span>
+            </div>
+
+            <div class="param-grid-2 control-group">
+              <div>
+                <label class="control-label" for="inpSaTemp0">
+                  <span>Suhu Awal (T0)</span>
+                  <span class="control-hint">Def: 100</span>
+                </label>
+                <input type="number" id="inpSaTemp0" min="10" max="5000" step="10" value="100" class="mono" />
+              </div>
+              <div>
+                <label class="control-label" for="inpSaMinTemp">
+                  <span>Suhu Min</span>
+                  <span class="control-hint">0.001</span>
+                </label>
+                <input type="number" id="inpSaMinTemp" min="0.0001" max="1" step="0.001" value="0.001" class="mono" />
+              </div>
+            </div>
+
+            <div class="param-grid-2 control-group" style="margin-bottom:0">
+              <div>
+                <label class="control-label" for="inpSaCooling">
+                  <span>Cooling (&alpha;)</span>
+                  <span class="control-hint">Def: 0.95</span>
+                </label>
+                <input type="number" id="inpSaCooling" min="0.70" max="0.99" step="0.01" value="0.95" class="mono" />
+              </div>
+              <div>
+                <label class="control-label" for="inpSaIter">
+                  <span>Iter / Suhu</span>
+                  <span class="control-hint">Def: 100</span>
+                </label>
+                <input type="number" id="inpSaIter" min="10" max="500" step="10" value="100" class="mono" />
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-primary" id="btnRunSim">
+            <span>Jalankan Simulasi CloudSim</span>
+          </button>
+          <button class="btn-secondary" id="btnCompareAll">
+            Bandingkan Semua Algoritma (SA vs DJAYA)
+          </button>
+
+          <div class="infra-spec-list">
+            <div class="infra-row">
+              <span>Datacenter Hosts</span>
+              <span class="mono">20 Host &times; 6 PE (2000/2500 MIPS)</span>
+            </div>
+            <div class="infra-row">
+              <span>Tipe VM (V1&ndash;V5)</span>
+              <span class="mono">500 / 800 / 1000 / 1300 / 1600 MIPS</span>
+            </div>
+            <div class="infra-row">
+              <span>Core per VM</span>
+              <span class="mono">V1:1, V2:1, V3:2, V4:2, V5:3 PE</span>
+            </div>
+            <div class="infra-row">
+              <span>Cloudlet Scheduler</span>
+              <span class="mono">SpaceShared (1 PE / Task)</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Column: Telemetry, Charts, Comparison, Schedule Table -->
+      <div class="telemetry-stack">
+
+        <!-- KPI Summary Strip -->
+        <section class="kpi-grid">
+          <div class="kpi-cell">
+            <span class="kpi-label">Makespan Simulasi</span>
+            <span class="kpi-value" id="kpiActualMakespan">&mdash;</span>
+            <span class="kpi-delta delta-good" id="kpiMakespanSub">CloudSim Plus Aktual</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label">Makespan Estimasi</span>
+            <span class="kpi-value" id="kpiEstMakespan">&mdash;</span>
+            <span class="kpi-delta delta-cobalt" id="kpiEstSub">Fungsi Objektif</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label">Reduksi Local Search (OPT-2)</span>
+            <span class="kpi-value" id="kpiOpt2Delta">&mdash;</span>
+            <span class="kpi-delta delta-orange" id="kpiOpt2Swaps">0 pertukaran pasangan</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label">Degree of Imbalance</span>
+            <span class="kpi-value" id="kpiImbalance">&mdash;</span>
+            <span class="kpi-delta" style="color:var(--ink-muted)">(Tmax &minus; Tmin) / Tavg</span>
+          </div>
+          <div class="kpi-cell">
+            <span class="kpi-label">Cloudlet Selesai</span>
+            <span class="kpi-value" id="kpiFinished">&mdash;</span>
+            <span class="kpi-delta" style="color:var(--ink-muted)" id="kpiRuntime">Waktu komputasi: &mdash;</span>
+          </div>
+        </section>
+
+        <!-- Convergence Curve & Operator / Metropolis Telemetry -->
+        <div class="charts-row">
+          <section class="panel">
+            <div class="panel-header">
+              <span class="panel-title" id="chartTitleConv">02 / Kurva Konvergensi &amp; Efek Local Search 2-opt / OPT-2</span>
+              <span class="mono" style="font-size:11px;color:var(--ink-muted)" id="chartSubtitleConv">Best Fitness (detik)</span>
+            </div>
+            <div class="panel-body">
+              <div class="canvas-wrap">
+                <canvas id="canvasConvergence"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <span class="panel-title" id="telemetryBoxTitle">03 / Telemetri Operator &amp; Penerimaan</span>
+              <span class="mono" style="font-size:11px;color:var(--ink-muted)" id="telemetryBoxBadge">Combined 2</span>
+            </div>
+            <div class="panel-body">
+              <div class="op-bars">
+                <div class="op-item">
+                  <div class="op-item-head">
+                    <span class="op-name" id="labelBar1">1. SWAP OPERATOR (Fig. 2)</span>
+                    <span class="op-stats" id="statSwap">0.0% (0)</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="barSwap" style="width:33.3%;background:var(--accent-amber)"></div>
+                  </div>
+                </div>
+
+                <div class="op-item">
+                  <div class="op-item-head">
+                    <span class="op-name" id="labelBar2">2. SHIFT OPERATOR (Fig. 3)</span>
+                    <span class="op-stats" id="statShift">0.0% (0)</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="barShift" style="width:33.3%;background:var(--accent-cobalt)"></div>
+                  </div>
+                </div>
+
+                <div class="op-item">
+                  <div class="op-item-head">
+                    <span class="op-name" id="labelBar3">3. SYMMETRY OPERATOR (Fig. 4)</span>
+                    <span class="op-stats" id="statSymmetry">0.0% (0)</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" id="barSymmetry" style="width:33.3%;background:var(--accent-emerald)"></div>
+                  </div>
+                </div>
+              </div>
+              <p id="telemetryFootNote" style="margin-top:12px;font-size:11.5px;color:var(--ink-muted);line-height:1.5">
+                Menampilkan distribusi seleksi operator transformasi atau kriteria penerimaan Metropolis selama pencarian berlangsung.
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Per-VM Load Distribution Chart -->
+        <section class="panel">
+          <div class="panel-header">
+            <span class="panel-title">04 / Distribusi Waktu Selesai &amp; Beban Kerja per Virtual Machine (VM 0 &ndash; VM M-1)</span>
+            <span class="mono" style="font-size:11px;color:var(--ink-muted)" id="vmChartLegend">Oranye = VM Bottleneck (Penentu Makespan)</span>
+          </div>
+          <div class="panel-body">
+            <div class="canvas-wrap" style="height:220px">
+              <canvas id="canvasVmLoad"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Benchmark Comparison Table (SA vs SA+OPT2 vs DJAYA vs DJAYA+2opt vs Baseline) -->
+        <section class="panel" id="panelComparison">
+          <div class="panel-header">
+            <span class="panel-title">05 / Tabel Perbandingan Eksperimen: SA vs SA + OPT-2 vs DJAYA vs DJAYA + 2-opt vs Baseline</span>
+            <span class="mono" style="font-size:11px;color:var(--ink-muted)" id="compareStatusLabel">Klik "Bandingkan Semua Algoritma" untuk benchmark</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Algoritma</th>
+                  <th class="num">Makespan Aktual (s)</th>
+                  <th class="num">Makespan Estimasi (s)</th>
+                  <th class="num">Pra OPT-2 / 2-opt (s)</th>
+                  <th class="num">Swap OPT-2</th>
+                  <th class="num">Imbalance (DI)</th>
+                  <th class="num">Improvisasi vs Baseline</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyComparison">
+                <tr>
+                  <td colspan="8" style="text-align:center;color:var(--ink-muted);padding:18px">
+                    Menjalankan simulasi awal...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Interactive Operator Visualizer (SA + OPT-2 AND DJAYA + 2-opt) -->
+        <section class="panel">
+          <div class="panel-header">
+            <span class="panel-title">06 / Laboratorium Interaktif Mekanisme SA + OPT-2 &amp; DJAYA + 2-opt</span>
+            <button class="btn-icon" id="btnStepOperator">Langkah Mekanisme Berikutnya</button>
+          </div>
+          <div class="lab-tabs">
+            <button class="lab-tab active" data-op="SYMMETRY">DJAYA: Symmetry (Fig. 4)</button>
+            <button class="lab-tab" data-op="SHIFT">DJAYA: Shift (Fig. 3)</button>
+            <button class="lab-tab" data-op="SWAP">DJAYA: Swap (Fig. 2)</button>
+            <button class="lab-tab" data-op="SA_NEIGHBOR">SA: Neighbor Perturbation</button>
+            <button class="lab-tab" data-op="SA_METROPOLIS">SA: Metropolis exp(-&Delta;E/T)</button>
+            <button class="lab-tab" data-op="OPT2">Local Search: OPT-2 / 2-opt Swap</button>
+          </div>
+          <div class="panel-body">
+            <p id="labDesc" style="font-size:12.5px;color:var(--ink-secondary);margin-bottom:14px"></p>
+            <div class="vector-vis">
+              <span class="vector-label">Solusi Sebelum</span>
+              <div class="vector-cells" id="vecBefore"></div>
+            </div>
+            <div class="vector-vis" style="margin-bottom:0">
+              <span class="vector-label">Solusi Sesudah</span>
+              <div class="vector-cells" id="vecAfter"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CloudSim Plus Cloudlet Schedule Log -->
+        <section class="panel">
+          <div class="panel-header">
+            <span class="panel-title">07 / Log Eksekusi Cloudlet (CloudSim Plus Table Builder)</span>
+            <span class="mono" style="font-size:11px;color:var(--ink-muted)" id="cloudletTableCount">Menampilkan cloudlet terurut ID</span>
+          </div>
+          <div class="table-scroll" style="max-height:340px;overflow-y:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cloudlet ID</th>
+                  <th>Status</th>
+                  <th>VM ID</th>
+                  <th>Tipe VM</th>
+                  <th class="num">VM PEs</th>
+                  <th class="num">Length (MI)</th>
+                  <th class="num">Start Time (s)</th>
+                  <th class="num">Finish Time (s)</th>
+                  <th class="num">CPU Exec Time (s)</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyCloudlets"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <footer class="footer-bar">
+      <div>SOKA C Kelompok 4 &mdash; CloudSim Plus (Simulated Annealing + OPT-2 &amp; Discrete JAYA + 2-opt)</div>
+      <div>I Dewa Made Satya Raditya &bull; Ahmad Wildan Fawwaz &bull; M. Rakha Hananditya Rauf &bull; Theodorus Aaron Ugraha &bull; M. Hikari Reiziq Rakhmadinta</div>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // SOKA C KELOMPOK 4 — CLOUDSIM PLUS (SA + OPT-2 & DJAYA + 2-OPT) ENGINE
+    // Supports Live Java Backend (/api/simulate, /api/compare) AND
+    // Deterministic Standalone In-Browser CloudSim Engine
+    // =========================================================================
+
+    const VM_TYPE_MIPS = [500, 800, 1000, 1300, 1600];
+    const VM_TYPE_PES  = [1, 1, 2, 2, 3];
+
+    const SCENARIO_SPECS = {
+      GOCJ_500_TASKS_50_VMS:  { label: "GoCJ 500 Task x 50 VM", tasks: 500, vms: 50, type: "gocj" },
+      GOCJ_1000_TASKS_50_VMS: { label: "GoCJ 1000 Task x 50 VM", tasks: 1000, vms: 50, type: "gocj" },
+      GOCJ_750_TASKS_10_VMS:  { label: "GoCJ 750 Task x 10 VM", tasks: 750, vms: 10, type: "gocj" },
+      NASA_750_JOBS_50_VMS:   { label: "NASA Ames 750 Job x 50 VM", tasks: 750, vms: 50, type: "nasa" }
+    };
+
+    const ALGO_LABELS = {
+      BASELINE: "Baseline (Round Robin Broker)",
+      DISCRETE_JAYA: "Discrete JAYA (DJAYA)",
+      DJAYA_OPT2: "Discrete JAYA + 2-opt (DJAYA + OPT-2)",
+      SIMULATED_ANNEALING: "Simulated Annealing (SA)",
+      SA_OPT2: "Simulated Annealing + OPT-2 (SA + OPT-2)"
+    };
+
+    let backendAvailable = false;
+    let lastReport = null;
+
+    function createRng(seed) {
+      let a = (seed * 2654435761) >>> 0;
+      return {
+        nextDouble() {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        },
+        nextInt(bound) {
+          return Math.floor(this.nextDouble() * bound);
+        },
+        nextBoolean() {
+          return this.nextDouble() < 0.5;
+        }
+      };
+    }
+
+    const GOCJ_BUCKETS = [
+      15000, 19000, 23000, 27500, 35000, 43000, 51000, 53000, 55000, 59000,
+      65000, 67000, 71000, 79000, 87000, 93000, 103000, 107000, 117000, 125000,
+      150000, 185000, 220000, 250000, 310000, 390000, 475000, 525000, 650000, 900000
+    ];
+
+    function generateWorkload(scenarioKey) {
+      const spec = SCENARIO_SPECS[scenarioKey];
+      const rng = createRng(spec.tasks * 31 + spec.vms);
+      const lengths = new Float64Array(spec.tasks);
+      if (spec.type === "gocj") {
+        for (let i = 0; i < spec.tasks; i++) {
+          lengths[i] = GOCJ_BUCKETS[rng.nextInt(GOCJ_BUCKETS.length)];
+        }
+      } else {
+        lengths[0] = 185728000;
+        for (let i = 1; i < spec.tasks; i++) {
+          const r = rng.nextDouble();
+          const runtime = Math.ceil(Math.exp(r * 6.5));
+          const procs = [1, 2, 4, 8, 16, 32][rng.nextInt(6)];
+          lengths[i] = runtime * procs * 1000;
+        }
+      }
+      return lengths;
+    }
+
+    function evaluateFitness(sol, lengths, vmMips, vmPes) {
+      const m = vmMips.length;
+      const load = new Float64Array(m);
+      const maxLen = new Float64Array(m);
+      for (let i = 0; i < sol.length; i++) {
+        const v = sol[i];
+        const len = lengths[i];
+        load[v] += len;
+        if (len > maxLen[v]) maxLen[v] = len;
+      }
+      let makespan = 0;
+      for (let v = 0; v < m; v++) {
+        const byLoad = load[v] / (vmMips[v] * vmPes[v]);
+        const byLongest = maxLen[v] / vmMips[v];
+        const vmTime = byLoad > byLongest ? byLoad : byLongest;
+        if (vmTime > makespan) makespan = vmTime;
+      }
+      return makespan;
+    }
+
+    function runBrowserSimulation(params) {
+      const {
+        scenarioKey, algorithmKey, seed,
+        popSize, maxFes, st1, st2, mode,
+        initialTemp, minTemp, coolingRate, iterPerTemp
+      } = params;
+
+      const t0 = performance.now();
+      const spec = SCENARIO_SPECS[scenarioKey];
+      const lengths = generateWorkload(scenarioKey);
+      const d = lengths.length;
+      const m = spec.vms;
+
+      const vmMips = new Float64Array(m);
+      const vmPes = new Int32Array(m);
+      for (let v = 0; v < m; v++) {
+        const t = v % VM_TYPE_MIPS.length;
+        vmMips[v] = VM_TYPE_MIPS[t];
+        vmPes[v] = VM_TYPE_PES[t];
+      }
+
+      const rng = createRng(seed);
+      let mapping = new Int32Array(d);
+      let estimatedMakespan = 0;
+      let preOpt2Makespan = 0;
+      let opt2Swaps = 0;
+      let operatorSelections = [0, 0, 0];
+      let operatorSuccesses = [0, 0, 0];
+      let operatorRates = [0, 0, 0];
+      let convergence = [];
+
+      function nearestNeighbor() {
+        const sol = new Int32Array(d);
+        const load = new Float64Array(m);
+        const maxLen = new Float64Array(m);
+        const startOffset = rng.nextInt(d);
+        for (let step = 0; step < d; step++) {
+          const idx = (startOffset + step) % d;
+          const len = lengths[idx];
+          let bestVm = 0;
+          let bestTime = Infinity;
+          for (let v = 0; v < m; v++) {
+            const cLoad = load[v] + len;
+            const cMax = maxLen[v] > len ? maxLen[v] : len;
+            const comp = Math.max(cLoad / (vmMips[v] * vmPes[v]), cMax / vmMips[v]);
+            if (comp < bestTime) {
+              bestTime = comp;
+              bestVm = v;
+            }
+          }
+          sol[idx] = bestVm;
+          load[bestVm] += len;
+          if (len > maxLen[bestVm]) maxLen[bestVm] = len;
+        }
+        return sol;
+      }
+
+      function randomSol() {
+        const sol = new Int32Array(d);
+        for (let i = 0; i < d; i++) sol[i] = rng.nextInt(m);
+        return sol;
+      }
+
+      function runOpt2(initialSol) {
+        const curr = new Int32Array(initialSol);
+        let swaps = 0;
+        const maxPasses = 80;
+        for (let pass = 0; pass < maxPasses; pass++) {
+          const load = new Float64Array(m);
+          const maxLen = new Float64Array(m);
+          const secondMax = new Float64Array(m);
+          const maxIdx = new Int32Array(m).fill(-1);
+          for (let i = 0; i < d; i++) {
+            const v = curr[i];
+            const len = lengths[i];
+            load[v] += len;
+            if (len >= maxLen[v]) {
+              secondMax[v] = maxLen[v];
+              maxLen[v] = len;
+              maxIdx[v] = i;
+            } else if (len > secondMax[v]) {
+              secondMax[v] = len;
+            }
+          }
+          const vmMs = new Float64Array(m);
+          let fitness = 0;
+          let bottleneckVm = 0;
+          for (let v = 0; v < m; v++) {
+            vmMs[v] = Math.max(load[v] / (vmMips[v] * vmPes[v]), maxLen[v] / vmMips[v]);
+            if (vmMs[v] > fitness) {
+              fitness = vmMs[v];
+              bottleneckVm = v;
+            }
+          }
+
+          let bestFirst = -1, bestSecond = -1, bestFit = fitness;
+          for (let i = 0; i < d; i++) {
+            if (curr[i] !== bottleneckVm) continue;
+            for (let j = 0; j < d; j++) {
+              const v1 = curr[i], v2 = curr[j];
+              if (v1 === v2) continue;
+              let m1 = maxIdx[v1] === i ? secondMax[v1] : maxLen[v1];
+              if (lengths[j] > m1) m1 = lengths[j];
+              let m2 = maxIdx[v2] === j ? secondMax[v2] : maxLen[v2];
+              if (lengths[i] > m2) m2 = lengths[i];
+
+              const l1 = load[v1] - lengths[i] + lengths[j];
+              const l2 = load[v2] - lengths[j] + lengths[i];
+              const ms1 = Math.max(l1 / (vmMips[v1] * vmPes[v1]), m1 / vmMips[v1]);
+              const ms2 = Math.max(l2 / (vmMips[v2] * vmPes[v2]), m2 / vmMips[v2]);
+              let candFit = ms1 > ms2 ? ms1 : ms2;
+              for (let v = 0; v < m; v++) {
+                if (v !== v1 && v !== v2 && vmMs[v] > candFit) candFit = vmMs[v];
+              }
+              if (candFit + 1e-7 < bestFit) {
+                bestFit = candFit;
+                bestFirst = i;
+                bestSecond = j;
+              }
+            }
+          }
+          if (bestFirst < 0) break;
+          const tmp = curr[bestFirst];
+          curr[bestFirst] = curr[bestSecond];
+          curr[bestSecond] = tmp;
+          swaps++;
+        }
+        return { sol: curr, swaps };
+      }
+
+      if (algorithmKey === "BASELINE") {
+        for (let i = 0; i < d; i++) mapping[i] = i % m;
+        estimatedMakespan = evaluateFitness(mapping, lengths, vmMips, vmPes);
+        preOpt2Makespan = estimatedMakespan;
+        convergence = [estimatedMakespan];
+      } else if (algorithmKey === "DISCRETE_JAYA" || algorithmKey === "DJAYA_OPT2") {
+        const weights = [1.0, 1.0, 1.0];
+        const pop = new Array(popSize);
+        const fits = new Float64Array(popSize);
+        pop[0] = nearestNeighbor();
+        fits[0] = evaluateFitness(pop[0], lengths, vmMips, vmPes);
+        for (let k = 1; k < popSize; k++) {
+          pop[k] = randomSol();
+          fits[k] = evaluateFitness(pop[k], lengths, vmMips, vmPes);
+        }
+        let evals = popSize;
+        let bestCost = Infinity;
+        let bestSol = pop[0].slice();
+        for (let k = 0; k < popSize; k++) {
+          if (fits[k] < bestCost) {
+            bestCost = fits[k];
+            bestSol = pop[k].slice();
+          }
+        }
+        convergence.push(bestCost);
+
+        while (evals < maxFes) {
+          let bIdx = 0, wIdx = 0;
+          for (let k = 1; k < popSize; k++) {
+            if (fits[k] < fits[bIdx]) bIdx = k;
+            if (fits[k] > fits[wIdx]) wIdx = k;
+          }
+          const bestInd = pop[bIdx];
+          const worstInd = pop[wIdx];
+
+          for (let k = 0; k < popSize && evals < maxFes; k++) {
+            let base = pop[k];
+            if (rng.nextDouble() > st1) {
+              base = rng.nextDouble() <= st2 ? bestInd : worstInd;
+            }
+            let op = 2;
+            if (mode === "SWAP") op = 0;
+            else if (mode === "SHIFT") op = 1;
+            else if (mode === "SYMMETRY") op = 2;
+            else if (mode === "SWAP_SHIFT") op = rng.nextBoolean() ? 0 : 1;
+            else if (mode === "SWAP_SYMMETRY") op = rng.nextBoolean() ? 0 : 2;
+            else if (mode === "SHIFT_SYMMETRY") op = rng.nextBoolean() ? 1 : 2;
+            else if (mode === "COMBINED_1") op = rng.nextInt(3);
+            else {
+              const tot = weights[0] + weights[1] + weights[2];
+              const r = rng.nextDouble() * tot;
+              op = r <= weights[0] ? 0 : (r <= weights[0] + weights[1] ? 1 : 2);
+            }
+            operatorSelections[op]++;
+
+            const cand = base.slice();
+            if (op === 0) {
+              const x = rng.nextInt(d);
+              let y = rng.nextInt(d - 1);
+              if (y >= x) y++;
+              const t = cand[x]; cand[x] = cand[y]; cand[y] = t;
+              if (cand[x] === cand[y] && m > 1) {
+                cand[x] = bestInd[x] !== cand[x] ? bestInd[x] : (cand[x] + 1) % m;
+              }
+            } else if (op === 1) {
+              const a = rng.nextInt(d), b = rng.nextInt(d - 1);
+              const x = Math.min(a, b >= a ? b + 1 : b);
+              const y = Math.max(a, b >= a ? b + 1 : b);
+              const st = cand[x];
+              for (let i = x; i < y; i++) cand[i] = cand[i + 1];
+              cand[y] = st;
+            } else {
+              const seqLen = 1 + rng.nextInt(Math.max(1, Math.min(Math.floor(d / 4), 20)));
+              const s1 = rng.nextInt(d - 2 * seqLen + 1);
+              const s2 = s1 + seqLen + rng.nextInt(d - s1 - 2 * seqLen + 1);
+              for (let t = 0; t < seqLen; t++) {
+                cand[s1 + t] = base[s2 + seqLen - 1 - t];
+                cand[s2 + t] = base[s1 + seqLen - 1 - t];
+              }
+            }
+
+            const cCost = evaluateFitness(cand, lengths, vmMips, vmPes);
+            evals++;
+            if (cCost < fits[k]) {
+              pop[k] = cand;
+              fits[k] = cCost;
+              weights[op] += 1.0;
+              operatorSuccesses[op]++;
+              if (cCost < bestCost) {
+                bestCost = cCost;
+                bestSol = cand.slice();
+              }
+            }
+          }
+          convergence.push(bestCost);
+        }
+
+        const totSel = operatorSelections[0] + operatorSelections[1] + operatorSelections[2];
+        if (totSel > 0) {
+          operatorRates = operatorSelections.map(c => (c * 100) / totSel);
+        }
+        preOpt2Makespan = bestCost;
+        if (algorithmKey === "DJAYA_OPT2") {
+          const res = runOpt2(bestSol);
+          mapping = res.sol;
+          opt2Swaps = res.swaps;
+          estimatedMakespan = evaluateFitness(mapping, lengths, vmMips, vmPes);
+        } else {
+          mapping = bestSol;
+          estimatedMakespan = bestCost;
+        }
+      } else {
+        // SIMULATED_ANNEALING or SA_OPT2
+        let curr = randomSol();
+        let currCost = evaluateFitness(curr, lengths, vmMips, vmPes);
+        let best = curr.slice();
+        let bestCost = currCost;
+        let temp = initialTemp;
+        let improving = 0, boltzmann = 0, rejected = 0;
+        const stepIter = Math.min(iterPerTemp, 120);
+        convergence.push(bestCost);
+
+        while (temp > minTemp) {
+          for (let i = 0; i < stepIter; i++) {
+            const cand = curr.slice();
+            cand[rng.nextInt(d)] = rng.nextInt(m);
+            const cCost = evaluateFitness(cand, lengths, vmMips, vmPes);
+            const delta = cCost - currCost;
+            if (delta < 0) {
+              improving++;
+              curr = cand;
+              currCost = cCost;
+              if (currCost < bestCost) {
+                bestCost = currCost;
+                best = curr.slice();
+              }
+            } else if (Math.exp(-delta / temp) > rng.nextDouble()) {
+              boltzmann++;
+              curr = cand;
+              currCost = cCost;
+            } else {
+              rejected++;
+            }
+          }
+          convergence.push(bestCost);
+          temp *= coolingRate;
+        }
+
+        const totalMoves = Math.max(1, improving + boltzmann + rejected);
+        operatorSelections = [improving, boltzmann, rejected];
+        operatorRates = [
+          (improving * 100) / totalMoves,
+          (boltzmann * 100) / totalMoves,
+          (rejected * 100) / totalMoves
+        ];
+
+        preOpt2Makespan = bestCost;
+        if (algorithmKey === "SA_OPT2") {
+          const res = runOpt2(best);
+          mapping = res.sol;
+          opt2Swaps = res.swaps;
+          estimatedMakespan = evaluateFitness(mapping, lengths, vmMips, vmPes);
+        } else {
+          mapping = best;
+          estimatedMakespan = bestCost;
+        }
+      }
+
+      // Simulate CloudletSchedulerSpaceShared on each VM's PEs
+      const peAvail = Array.from({ length: m }, (_, v) => new Float64Array(vmPes[v]));
+      const vmStats = Array.from({ length: m }, (_, v) => ({
+        vmId: v,
+        tier: "V" + ((v % 5) + 1),
+        mips: vmMips[v],
+        pes: vmPes[v],
+        tasks: 0,
+        totalMi: 0,
+        maxMi: 0,
+        estimatedTime: 0,
+        actualFinishTime: 0
+      }));
+
+      const cloudlets = [];
+      let actualMakespan = 0;
+      for (let i = 0; i < d; i++) {
+        const v = mapping[i];
+        const cores = peAvail[v];
+        let minCore = 0;
+        for (let c = 1; c < cores.length; c++) {
+          if (cores[c] < cores[minCore]) minCore = c;
+        }
+        const start = cores[minCore];
+        const exec = lengths[i] / vmMips[v];
+        const finish = start + exec;
+        cores[minCore] = finish;
+
+        const st = vmStats[v];
+        st.tasks++;
+        st.totalMi += lengths[i];
+        if (lengths[i] > st.maxMi) st.maxMi = lengths[i];
+        if (finish > st.actualFinishTime) st.actualFinishTime = finish;
+        if (finish > actualMakespan) actualMakespan = finish;
+
+        if (i < 200) {
+          cloudlets.push({
+            id: i,
+            vmId: v,
+            tier: st.tier,
+            pes: st.pes,
+            length: lengths[i],
+            startTime: start,
+            finishTime: finish,
+            execTime: exec
+          });
+        }
+      }
+
+      let maxVm = 0, minVm = Infinity, sumVm = 0;
+      for (let v = 0; v < m; v++) {
+        const st = vmStats[v];
+        st.estimatedTime = Math.max(st.totalMi / (st.mips * st.pes), st.maxMi / st.mips);
+        if (st.actualFinishTime > maxVm) maxVm = st.actualFinishTime;
+        if (st.actualFinishTime < minVm) minVm = st.actualFinishTime;
+        sumVm += st.actualFinishTime;
+      }
+      const avgVm = sumVm / m;
+      const imbalanceDegree = avgVm > 0 ? (maxVm - minVm) / avgVm : 0;
+
+      return {
+        scenarioKey,
+        scenarioLabel: spec.label,
+        algorithmKey,
+        algorithmLabel: ALGO_LABELS[algorithmKey],
+        seed,
+        taskCount: d,
+        vmCount: m,
+        finishedCount: d,
+        actualMakespan,
+        estimatedMakespan,
+        preOpt2Makespan,
+        opt2Swaps,
+        imbalanceDegree,
+        executionTimeMs: Math.max(1, Math.round(performance.now() - t0)),
+        operatorRates,
+        operatorSelections,
+        operatorSuccesses,
+        convergence,
+        vmStats,
+        cloudlets
+      };
+    }
+
+    function readFormParams() {
+      return {
+        scenarioKey: document.getElementById("selScenario").value,
+        algorithmKey: document.getElementById("selAlgorithm").value,
+        mode: document.getElementById("selMode").value,
+        seed: parseInt(document.getElementById("inpSeed").value || "1", 10),
+        popSize: parseInt(document.getElementById("inpPopSize").value || "20", 10),
+        maxFes: parseInt(document.getElementById("inpMaxFes").value || "8000", 10),
+        st1: parseFloat(document.getElementById("rngSt1").value || "0.5"),
+        st2: parseFloat(document.getElementById("rngSt2").value || "0.5"),
+        initialTemp: parseFloat(document.getElementById("inpSaTemp0").value || "100"),
+        minTemp: parseFloat(document.getElementById("inpSaMinTemp").value || "0.001"),
+        coolingRate: parseFloat(document.getElementById("inpSaCooling").value || "0.95"),
+        iterPerTemp: parseInt(document.getElementById("inpSaIter").value || "100", 10)
+      };
+    }
+
+    function syncAlgorithmFamilyHighlight() {
+      const algo = document.getElementById("selAlgorithm").value;
+      const isSa = algo === "SA_OPT2" || algo === "SIMULATED_ANNEALING";
+      const badge = document.getElementById("activeFamilyBadge");
+      badge.textContent = isSa ? "SA + OPT-2" : (algo === "BASELINE" ? "Baseline" : "DJAYA + 2-opt");
+
+      document.getElementById("modeBtnSa").classList.toggle("active", isSa);
+      document.getElementById("modeBtnDjaya").classList.toggle("active", !isSa);
+      document.getElementById("modeBtnCompare").classList.remove("active");
+    }
+
+    async function checkBackend() {
+      const dot = document.getElementById("engineDot");
+      const txt = document.getElementById("engineStatusText");
+      try {
+        const res = await fetch("/api/health", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          backendAvailable = true;
+          dot.style.background = "var(--accent-emerald)";
+          txt.textContent = data.engine || "CloudSim Plus 8.0.0 (Live Java)";
+          return;
+        }
+      } catch (_) {}
+      backendAvailable = false;
+      dot.style.background = "var(--accent-cobalt)";
+      txt.textContent = "CloudSim Plus Browser Engine";
+    }
+
+    async function executeSingleSimulation() {
+      syncAlgorithmFamilyHighlight();
+      const p = readFormParams();
+      const btn = document.getElementById("btnRunSim");
+      btn.textContent = "Menjalankan Simulasi...";
+      btn.disabled = true;
+
+      try {
+        let report;
+        if (backendAvailable) {
+          const qs = new URLSearchParams({
+            scenario: p.scenarioKey,
+            algorithm: p.algorithmKey,
+            seed: p.seed,
+            n: p.popSize,
+            maxFes: p.maxFes,
+            st1: p.st1,
+            st2: p.st2,
+            mode: p.mode,
+            initialTemp: p.initialTemp,
+            minTemp: p.minTemp,
+            coolingRate: p.coolingRate,
+            iterPerTemp: p.iterPerTemp
+          });
+          const res = await fetch(`/api/simulate?${qs.toString()}`);
+          report = await res.json();
+        } else {
+          await new Promise(r => setTimeout(r, 15));
+          report = runBrowserSimulation(p);
+        }
+        lastReport = report;
+        renderReport(report);
+
+        const baseReport = backendAvailable
+          ? await (await fetch(`/api/simulate?${new URLSearchParams({ scenario: p.scenarioKey, algorithm: "BASELINE", seed: p.seed })}`)).json()
+          : runBrowserSimulation({ ...p, algorithmKey: "BASELINE" });
+
+        const list = p.algorithmKey === "BASELINE" ? [report] : [report, baseReport];
+        renderComparisonTable(list, baseReport.actualMakespan);
+      } finally {
+        btn.textContent = "Jalankan Simulasi CloudSim";
+        btn.disabled = false;
+      }
+    }
+
+    async function executeBenchmarkComparison() {
+      const p = readFormParams();
+      const btn = document.getElementById("btnCompareAll");
+      const lbl = document.getElementById("compareStatusLabel");
+      btn.textContent = "Mengevaluasi SA vs DJAYA...";
+      btn.disabled = true;
+      lbl.textContent = "Sedang mengevaluasi 5 algoritma...";
+
+      try {
+        let results = [];
+        if (backendAvailable) {
+          const qs = new URLSearchParams({
+            scenario: p.scenarioKey,
+            seed: p.seed,
+            n: p.popSize,
+            maxFes: p.maxFes,
+            st1: p.st1,
+            st2: p.st2,
+            mode: p.mode,
+            initialTemp: p.initialTemp,
+            minTemp: p.minTemp,
+            coolingRate: p.coolingRate,
+            iterPerTemp: p.iterPerTemp
+          });
+          const res = await fetch(`/api/compare?${qs.toString()}`);
+          const data = await res.json();
+          results = data.results;
+        } else {
+          await new Promise(r => setTimeout(r, 20));
+          const algos = ["BASELINE", "DISCRETE_JAYA", "DJAYA_OPT2", "SIMULATED_ANNEALING", "SA_OPT2"];
+          results = algos.map(a => runBrowserSimulation({ ...p, algorithmKey: a }));
+        }
+
+        const baseline = results.find(r => r.algorithmKey === "BASELINE");
+        const baseMs = baseline ? baseline.actualMakespan : results[0].actualMakespan;
+        renderComparisonTable(results, baseMs);
+        lbl.textContent = `Selesai • ${SCENARIO_SPECS[p.scenarioKey].label} (Seed ${p.seed})`;
+
+        const currentSelected = results.find(r => r.algorithmKey === p.algorithmKey) || results[2];
+        if (currentSelected) {
+          lastReport = currentSelected;
+          renderReport(currentSelected);
+        }
+      } finally {
+        btn.textContent = "Bandingkan Semua Algoritma (SA vs DJAYA)";
+        btn.disabled = false;
+      }
+    }
+
+    function renderReport(r) {
+      const isSa = r.algorithmKey === "SA_OPT2" || r.algorithmKey === "SIMULATED_ANNEALING";
+
+      document.getElementById("kpiActualMakespan").textContent = `${r.actualMakespan.toFixed(2)} s`;
+      document.getElementById("kpiMakespanSub").textContent = r.algorithmLabel;
+
+      document.getElementById("kpiEstMakespan").textContent = `${r.estimatedMakespan.toFixed(2)} s`;
+      document.getElementById("kpiEstSub").textContent = `Pra OPT-2: ${r.preOpt2Makespan.toFixed(2)} s`;
+
+      const drop = Math.max(0, r.preOpt2Makespan - r.estimatedMakespan);
+      document.getElementById("kpiOpt2Delta").textContent = `-${drop.toFixed(2)} s`;
+      document.getElementById("kpiOpt2Swaps").textContent = `${r.opt2Swaps} pertukaran pasangan OPT-2`;
+
+      document.getElementById("kpiImbalance").textContent = r.imbalanceDegree.toFixed(3);
+      document.getElementById("kpiFinished").textContent = `${r.finishedCount}/${r.taskCount}`;
+      document.getElementById("kpiRuntime").textContent = `Komputasi: ${r.executionTimeMs} ms`;
+
+      const rates = r.operatorRates || [0, 0, 0];
+      const sels = r.operatorSelections || [0, 0, 0];
+
+      if (isSa) {
+        document.getElementById("chartTitleConv").textContent =
+          "02 / Kurva Pendinginan Suhu Simulated Annealing & Efek Local Search OPT-2";
+        document.getElementById("telemetryBoxTitle").textContent =
+          "03 / Telemetri Kriteria Penerimaan Metropolis SA";
+        document.getElementById("telemetryBoxBadge").textContent = "exp(-ΔE / T)";
+
+        document.getElementById("labelBar1").textContent = "1. IMPROVING MOVES (ΔE < 0)";
+        document.getElementById("labelBar2").textContent = "2. METROPOLIS ESCAPES (e^(-ΔE/T) > r)";
+        document.getElementById("labelBar3").textContent = "3. REJECTED CANDIDATES";
+
+        document.getElementById("statSwap").textContent = `${rates[0].toFixed(1)}% (${sels[0]} diterima)`;
+        document.getElementById("statShift").textContent = `${rates[1].toFixed(1)}% (${sels[1]} diterima)`;
+        document.getElementById("statSymmetry").textContent = `${rates[2].toFixed(1)}% (${sels[2]} ditolak)`;
+        document.getElementById("telemetryFootNote").innerHTML =
+          "Pada <strong>Simulated Annealing</strong>, solusi tetangga yang lebih buruk masih dapat diterima dengan peluang <code>exp(-delta / suhu)</code> agar pencarian keluar dari optimum lokal sebelum disempurnakan oleh <strong>OPT-2</strong>.";
+      } else {
+        document.getElementById("chartTitleConv").textContent =
+          "02 / Kurva Konvergensi DJAYA & Efek Local Search 2-opt (Fig. 6)";
+        document.getElementById("telemetryBoxTitle").textContent =
+          "03 / Seleksi Operator Roulette Wheel DJAYA (Fig. 8–10)";
+        document.getElementById("telemetryBoxBadge").textContent = "Combined 2";
+
+        document.getElementById("labelBar1").textContent = "1. SWAP OPERATOR (Fig. 2)";
+        document.getElementById("labelBar2").textContent = "2. SHIFT OPERATOR (Fig. 3)";
+        document.getElementById("labelBar3").textContent = "3. SYMMETRY OPERATOR (Fig. 4)";
+
+        document.getElementById("statSwap").textContent = `${rates[0].toFixed(1)}% (${sels[0]} dipilih)`;
+        document.getElementById("statShift").textContent = `${rates[1].toFixed(1)}% (${sels[1]} dipilih)`;
+        document.getElementById("statSymmetry").textContent = `${rates[2].toFixed(1)}% (${sels[2]} dipilih)`;
+        document.getElementById("telemetryFootNote").innerHTML =
+          "Sesuai Section 3.3 jurnal Gunduz &amp; Aslan (2021): operator dimulai dengan probabilitas setara (33.3%) dan diperbarui secara adaptif menggunakan <em>Roulette Wheel</em>.";
+      }
+
+      document.getElementById("barSwap").style.width = `${rates[0]}%`;
+      document.getElementById("barShift").style.width = `${rates[1]}%`;
+      document.getElementById("barSymmetry").style.width = `${rates[2]}%`;
+
+      drawConvergenceChart(r);
+      drawVmLoadChart(r);
+      renderCloudletsTable(r.cloudlets || []);
+    }
+
+    function renderComparisonTable(results, baselineMakespan) {
+      const sorted = [...results].sort((a, b) => a.actualMakespan - b.actualMakespan);
+      const tbody = document.getElementById("tbodyComparison");
+      tbody.innerHTML = sorted.map((r, idx) => {
+        const impr = baselineMakespan > 0
+          ? ((baselineMakespan - r.actualMakespan) / baselineMakespan) * 100
+          : 0;
+        const isBest = idx === 0 && sorted.length > 1;
+        return `
+          <tr class="${isBest ? 'highlight-row' : ''}">
+            <td class="mono">#${idx + 1}</td>
+            <td><strong>${r.algorithmLabel}</strong></td>
+            <td class="num"><strong>${r.actualMakespan.toFixed(2)}</strong></td>
+            <td class="num">${r.estimatedMakespan.toFixed(2)}</td>
+            <td class="num">${r.preOpt2Makespan.toFixed(2)}</td>
+            <td class="num">${r.opt2Swaps}</td>
+            <td class="num">${r.imbalanceDegree.toFixed(3)}</td>
+            <td class="num" style="color:${impr >= 0 ? 'var(--accent-emerald)' : 'var(--accent-orange)'}">
+              ${impr >= 0 ? '+' : ''}${impr.toFixed(2)}%
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderCloudletsTable(cloudlets) {
+      const tbody = document.getElementById("tbodyCloudlets");
+      document.getElementById("cloudletTableCount").textContent =
+        `Menampilkan ${cloudlets.length} cloudlet terurut ID`;
+      tbody.innerHTML = cloudlets.map(c => `
+        <tr>
+          <td class="mono">#${c.id}</td>
+          <td><span class="mono" style="color:var(--accent-emerald);font-weight:600">SUCCESS</span></td>
+          <td class="mono">VM-${c.vmId}</td>
+          <td class="mono">${c.tier}</td>
+          <td class="num">${c.pes}</td>
+          <td class="num">${Number(c.length).toLocaleString('id-ID')}</td>
+          <td class="num">${c.startTime.toFixed(2)}</td>
+          <td class="num"><strong>${c.finishTime.toFixed(2)}</strong></td>
+          <td class="num">${c.execTime.toFixed(2)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function drawConvergenceChart(r) {
+      const canvas = document.getElementById("canvasConvergence");
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const style = getComputedStyle(document.documentElement);
+      const inkMuted = style.getPropertyValue("--ink-muted").trim();
+      const borderCol = style.getPropertyValue("--border-hairline").trim();
+      const cobalt = style.getPropertyValue("--accent-cobalt").trim();
+      const orange = style.getPropertyValue("--accent-orange").trim();
+      const emerald = style.getPropertyValue("--accent-emerald").trim();
+
+      const conv = (r.convergence && r.convergence.length > 0) ? r.convergence : [r.preOpt2Makespan];
+      const allVals = [...conv, r.estimatedMakespan];
+      const minV = Math.min(...allVals) * 0.94;
+      const maxV = Math.max(...allVals) * 1.03 + 1;
+
+      const padL = 56, padR = 26, padT = 18, padB = 30;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1;
+      ctx.font = "10.5px 'JetBrains Mono', monospace";
+      ctx.fillStyle = inkMuted;
+
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        const val = maxV - ((maxV - minV) * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.fillText(val.toFixed(0) + "s", padL - 8, y + 3);
+      }
+
+      ctx.strokeStyle = cobalt;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i < conv.length; i++) {
+        const x = padL + (conv.length === 1 ? plotW * 0.5 : (plotW * 0.85 * i) / (conv.length - 1));
+        const y = padT + plotH * (1 - (conv[i] - minV) / (maxV - minV));
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      const lastX = padL + (conv.length === 1 ? plotW * 0.5 : plotW * 0.85);
+      const lastY = padT + plotH * (1 - (conv[conv.length - 1] - minV) / (maxV - minV));
+      const optX = padL + plotW;
+      const optY = padT + plotH * (1 - (r.estimatedMakespan - minV) / (maxV - minV));
+
+      ctx.strokeStyle = orange;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(optX, optY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = cobalt;
+      ctx.beginPath();
+      ctx.arc(lastX, lastY, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = emerald;
+      ctx.beginPath();
+      ctx.arc(optX, optY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      const isSa = r.algorithmKey === "SA_OPT2" || r.algorithmKey === "SIMULATED_ANNEALING";
+      ctx.fillStyle = inkMuted;
+      ctx.textAlign = "left";
+      ctx.fillText(isSa ? "Suhu Awal T0 (Eksplorasi Metropolis)" : "Iterasi Awal (Nearest Neighbor + Random)", padL, h - 8);
+      ctx.textAlign = "right";
+      ctx.fillText("Post OPT-2: " + r.estimatedMakespan.toFixed(2) + "s", w - padR, h - 8);
+    }
+
+    function drawVmLoadChart(r) {
+      const canvas = document.getElementById("canvasVmLoad");
+      const ctx = canvas.getContext("2d");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const style = getComputedStyle(document.documentElement);
+      const inkMuted = style.getPropertyValue("--ink-muted").trim();
+      const borderCol = style.getPropertyValue("--border-hairline").trim();
+      const emerald = style.getPropertyValue("--accent-emerald").trim();
+      const orange = style.getPropertyValue("--accent-orange").trim();
+
+      const stats = r.vmStats || [];
+      if (stats.length === 0) return;
+
+      const maxTime = Math.max(...stats.map(s => s.actualFinishTime), 1) * 1.08;
+      let bottleneckId = 0;
+      for (let i = 1; i < stats.length; i++) {
+        if (stats[i].actualFinishTime > stats[bottleneckId].actualFinishTime) {
+          bottleneckId = i;
+        }
+      }
+
+      const padL = 52, padR = 16, padT = 16, padB = 28;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1;
+      ctx.font = "10px 'JetBrains Mono', monospace";
+      ctx.fillStyle = inkMuted;
+
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + (plotH * i) / 3;
+        const val = maxTime - (maxTime * i) / 3;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.fillText(val.toFixed(0) + "s", padL - 6, y + 3);
+      }
+
+      const gap = stats.length > 25 ? 3 : 8;
+      const barW = Math.max(4, (plotW - gap * stats.length) / stats.length);
+
+      stats.forEach((st, idx) => {
+        const x = padL + idx * (barW + gap);
+        const bh = (st.actualFinishTime / maxTime) * plotH;
+        const y = padT + plotH - bh;
+        ctx.fillStyle = idx === bottleneckId ? orange : emerald;
+        ctx.fillRect(x, y, barW, bh);
+
+        if (stats.length <= 20 || idx % 5 === 0) {
+          ctx.fillStyle = inkMuted;
+          ctx.textAlign = "center";
+          ctx.fillText("V" + idx, x + barW / 2, h - 10);
+        }
+      });
+    }
+
+    let currentLabOp = "SYMMETRY";
+    function renderOperatorLab() {
+      const base = [1, 2, 3, 4, 5, 6, 7];
+      let cand = [...base];
+      let mutatedIndices = new Set();
+      let desc = "";
+
+      if (currentLabOp === "SWAP") {
+        cand[1] = base[4];
+        cand[4] = base[1];
+        mutatedIndices.add(1);
+        mutatedIndices.add(4);
+        desc = "DJAYA Swap Transformation (Fig. 2 jurnal): Memilih dua posisi cloudlet secara acak (Task 2 dan Task 5) lalu mempertukarkan indeks VM-nya.";
+      } else if (currentLabOp === "SHIFT") {
+        const stored = cand[1];
+        for (let i = 1; i < 4; i++) cand[i] = cand[i + 1];
+        cand[4] = stored;
+        [1, 2, 3, 4].forEach(i => mutatedIndices.add(i));
+        desc = "DJAYA Shift Transformation (Fig. 3 jurnal): Menyimpan assignment pada posisi x=2, menggeser elemen pada rentang [2..5] satu posisi ke kiri, lalu menempatkan nilai tersimpan pada posisi y=5.";
+      } else if (currentLabOp === "SYMMETRY") {
+        cand = [1, 5, 4, 3, 2, 6, 7];
+        [1, 2, 3, 4].forEach(i => mutatedIndices.add(i));
+        desc = "DJAYA Symmetry Transformation (Fig. 4 jurnal): Dua sub-sekuens berurutan ((2,3) dan (4,5)) dibalik urutannya masing-masing ((3,2) dan (5,4)), lalu posisi kedua sub-sekuens dipertukarkan menjadi [1, 5, 4, 3, 2, 6, 7].";
+      } else if (currentLabOp === "SA_NEIGHBOR") {
+        cand = [1, 2, 6, 4, 5, 6, 7];
+        mutatedIndices.add(2);
+        desc = "Simulated Annealing Neighbor Perturbation (SimulatedAnnealing.java): Pada setiap iterasi dalam suhu T, SA memilih satu cloudlet secara acak (Task 3) dan memindahkannya ke VM acak baru (VM-3 → VM-6).";
+      } else if (currentLabOp === "SA_METROPOLIS") {
+        cand = [1, 2, 6, 4, 5, 6, 7];
+        mutatedIndices.add(2);
+        desc = "Simulated Annealing Kriteria Metropolis: Jika kandidat memiliki ΔE < 0 maka langsung diterima. Jika lebih buruk (ΔE > 0), kandidat masih diterima dengan probabilitas P = exp(-ΔE / T) > Random() untuk menghindari jebakan local optimum.";
+      } else {
+        cand = [1, 5, 3, 4, 2, 6, 7];
+        mutatedIndices.add(1);
+        mutatedIndices.add(4);
+        desc = "Local Search OPT-2 / 2-opt (HybridSimulatedAnnealingOpt2 & HybridDiscreteJayaOpt2): Menguji semua pasangan cloudlet pada VM berbeda, lalu memilih pertukaran assignment pasangan yang memberikan penurunan makespan terbaik hingga konvergen.";
+      }
+
+      document.getElementById("labDesc").textContent = desc;
+      document.getElementById("vecBefore").innerHTML = base.map((v, i) => `
+        <div class="v-cell">
+          <span class="idx">Task ${i + 1}</span>
+          <span class="val">VM-${v}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("vecAfter").innerHTML = cand.map((v, i) => `
+        <div class="v-cell ${mutatedIndices.has(i) ? 'mutated' : ''}">
+          <span class="idx">Task ${i + 1}</span>
+          <span class="val">VM-${v}</span>
+        </div>
+      `).join("");
+    }
+
+    function exportCloudletsCsv() {
+      if (!lastReport || !lastReport.cloudlets) return;
+      const rows = [
+        ["CloudletID", "Status", "VmID", "VmTier", "PEs", "LengthMI", "StartTime", "FinishTime", "ExecTime"]
+      ];
+      lastReport.cloudlets.forEach(c => {
+        rows.push([c.id, "SUCCESS", c.vmId, c.tier, c.pes, c.length, c.startTime.toFixed(2), c.finishTime.toFixed(2), c.execTime.toFixed(2)]);
+      });
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `SOKA_C_Kelompok4_${lastReport.algorithmKey}_Seed${lastReport.seed}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Top Mode Switcher Buttons
+    document.getElementById("modeBtnDjaya").addEventListener("click", () => {
+      document.getElementById("selAlgorithm").value = "DJAYA_OPT2";
+      document.querySelector('.lab-tab[data-op="SYMMETRY"]').click();
+      executeSingleSimulation();
+    });
+
+    document.getElementById("modeBtnSa").addEventListener("click", () => {
+      document.getElementById("selAlgorithm").value = "SA_OPT2";
+      document.querySelector('.lab-tab[data-op="SA_NEIGHBOR"]').click();
+      executeSingleSimulation();
+    });
+
+    document.getElementById("modeBtnCompare").addEventListener("click", async () => {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("modeBtnCompare").classList.add("active");
+      await executeBenchmarkComparison();
+      document.getElementById("panelComparison").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    document.getElementById("selScenario").addEventListener("change", e => {
+      const spec = SCENARIO_SPECS[e.target.value];
+      document.getElementById("scenarioMetaHint").textContent = `${spec.tasks} Task × ${spec.vms} VM`;
+    });
+
+    document.getElementById("selAlgorithm").addEventListener("change", () => {
+      syncAlgorithmFamilyHighlight();
+    });
+
+    document.getElementById("rngSt1").addEventListener("input", e => {
+      document.getElementById("valSt1").textContent = parseFloat(e.target.value).toFixed(2);
+    });
+
+    document.getElementById("rngSt2").addEventListener("input", e => {
+      document.getElementById("valSt2").textContent = parseFloat(e.target.value).toFixed(2);
+    });
+
+    document.getElementById("btnRunSim").addEventListener("click", executeSingleSimulation);
+    document.getElementById("btnCompareAll").addEventListener("click", executeBenchmarkComparison);
+    document.getElementById("btnExportCsv").addEventListener("click", exportCloudletsCsv);
+
+    document.getElementById("btnThemeToggle").addEventListener("click", () => {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      document.getElementById("btnThemeToggle").textContent = next === "dark" ? "Mode Terang" : "Mode Gelap";
+      if (lastReport) {
+        drawConvergenceChart(lastReport);
+        drawVmLoadChart(lastReport);
+      }
+    });
+
+    document.querySelectorAll(".lab-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lab-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentLabOp = btn.getAttribute("data-op");
+        renderOperatorLab();
+      });
+    });
+
+    document.getElementById("btnStepOperator").addEventListener("click", () => {
+      const ops = ["SYMMETRY", "SHIFT", "SWAP", "SA_NEIGHBOR", "SA_METROPOLIS", "OPT2"];
+      const next = ops[(ops.indexOf(currentLabOp) + 1) % ops.length];
+      document.querySelector(`.lab-tab[data-op="${next}"]`).click();
+    });
+
+    window.addEventListener("resize", () => {
+      if (lastReport) {
+        drawConvergenceChart(lastReport);
+        drawVmLoadChart(lastReport);
+      }
+    });
+
+    (async () => {
+      renderOperatorLab();
+      await checkBackend();
+      await executeBenchmarkComparison();
+    })();
+  </script>
+</body>
+</html>
